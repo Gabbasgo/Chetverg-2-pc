@@ -20,7 +20,7 @@ s.addEventListener('touchend',function(e){if(sx===null)return;var d=e.changedTou
 /* form -> mail */
 document.getElementById('f').addEventListener('submit',function(e){e.preventDefault();
  var a=document.getElementById('f1').value.trim(),b=document.getElementById('f2').value.trim();
- location.href='mailto:murat.bogdanof@yandex.ru?subject='+encodeURIComponent('Запрос расчёта с сайта')+'&body='+encodeURIComponent('Описание идеи / кадастровый номер: '+a+'\nКонтакт для связи: '+b)});
+ location.href='mailto:murat.bogdanof@yandex.ru?subject='+encodeURIComponent('Запрос расчёта с сайта')+'&body='+encodeURIComponent('Имя: '+a+'\nКонтакт для связи: '+b)});
 var dn=document.getElementById('down'),ct=document.getElementById('contact');
 function chk(){var k=st.getBoundingClientRect().width/1280,pastHero=window.pageYOffset>560*k,atForm=ct.getBoundingClientRect().top<innerHeight*.55;dn.classList.toggle('show',pastHero&&!atForm)}
 addEventListener('scroll',chk,{passive:true});addEventListener('resize',chk);chk();
