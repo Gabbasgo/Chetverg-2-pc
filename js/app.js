@@ -18,27 +18,57 @@ document.addEventListener('keydown',function(e){var r=document.getElementById('s
 var sx=null,s=document.getElementById('slider');s.addEventListener('touchstart',function(e){sx=e.touches[0].clientX},{passive:true});
 s.addEventListener('touchend',function(e){if(sx===null)return;var d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>40)show(d<0?i+1:i-1);sx=null});
 /* form -> mail */
-document.getElementById('f').addEventListener('submit',function(e){
+document.getElementById('f').addEventListener('submit', function(e) {
     e.preventDefault();
-    // 1. Получаем значения из полей и сам чекбокс
-    var a = document.getElementById('f1').value.trim(); // Имя
-    var b = document.getElementById('f2').value.trim(); // Контакт
-    var agree = document.getElementById('agree');       // Чекбокс
+    
+    var f1 = document.getElementById('f1');
+    var f2 = document.getElementById('f2');
+    var agree = document.getElementById('agree');
+    var hasError = false;
 
-    // 2. Проверяем: а не пустые ли поля?
-    if (!a || !b) {
-        alert('Пожалуйста, заполните Имя и Контакт для связи.');
-        return; // Останавливаем отправку
+    // 1. Сбрасываем старые ошибки (если они были)
+    f1.classList.remove('error');
+    f2.classList.remove('error');
+    agree.parentElement.classList.remove('error'); // родитель чекбокса - это .check-row
+
+    // 2. Проверяем Имя
+    if (!f1.value.trim()) {
+        f1.classList.add('error');
+        hasError = true;
     }
 
-    // 3. Проверяем: а нажат ли чекбокс?
+    // 3. Проверяем Контакт
+    if (!f2.value.trim()) {
+        f2.classList.add('error');
+        hasError = true;
+    }
+
+    // 4. Проверяем Чекбокс
     if (!agree.checked) {
-        alert('Необходимо согласие на обработку персональных данных.');
-        return; // Останавливаем отправку
+        agree.parentElement.classList.add('error');
+        hasError = true;
     }
 
-    // 4. Если всё хорошо — открываем почтовый клиент
+    // Если есть хоть одна ошибка - останавливаем отправку
+    if (hasError) {
+        return; 
+    }
+
+    // 5. Если всё отлично - отправляем (как в предыдущем шаге)
+    var a = f1.value.trim();
+    var b = f2.value.trim();
     location.href = 'mailto:murat.bogdanof@yandex.ru?subject=' + encodeURIComponent('Запрос расчёта с сайта') + '&body=' + encodeURIComponent('Имя: ' + a + '\nКонтакт для связи: ' + b);
+});
+
+// Убираем красный цвет, как только пользователь начинает печатать
+document.getElementById('f1').addEventListener('input', function() {
+    this.classList.remove('error');
+});
+document.getElementById('f2').addEventListener('input', function() {
+    this.classList.remove('error');
+});
+document.getElementById('agree').addEventListener('change', function() {
+    this.parentElement.classList.remove('error');
 });
 var dn=document.getElementById('down'),ct=document.getElementById('contact');
 function chk(){var k=st.getBoundingClientRect().width/1280,pastHero=window.pageYOffset>560*k,atForm=ct.getBoundingClientRect().top<innerHeight*.55;dn.classList.toggle('show',pastHero&&!atForm)}
