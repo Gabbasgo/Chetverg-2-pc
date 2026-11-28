@@ -22,47 +22,33 @@ s.addEventListener('touchend',function(e){if(sx===null)return;var d=e.changedTou
 document.getElementById('f2').addEventListener('input', function(e) {
     var val = this.value;
     
-    // Если пользователь ввел букву или @ (значит, пишет Email), не форматируем как телефон
+    // Если пользователь ввел букву или @, не форматируем как телефон
     if (/[a-zA-Z@]/.test(val)) {
         this.classList.remove('error');
         return;
     }
     
     var digits = val.replace(/\D/g, '');
-    
     if (digits.length === 0) {
         this.value = '';
         return;
     }
     
-    // Заменяем 8 на 7 в начале
     if (digits[0] === '8') {
         digits = '7' + digits.slice(1);
-    } 
-    // Если начали с 9 (например, 917...), подставляем 7
-    else if (digits[0] === '9') {
+    } else if (digits[0] === '9') {
         digits = '7' + digits;
     }
     
-    // Ограничиваем длину 11 цифрами (не считая +)
     if (digits.length > 11) {
         digits = digits.slice(0, 11);
     }
     
-    // Собираем красиво: +7 (XXX) XXX-XX-XX
     var formatted = '+7';
-    if (digits.length > 1) {
-        formatted += ' (' + digits.slice(1, 4);
-    }
-    if (digits.length >= 4) {
-        formatted += ') ' + digits.slice(4, 7);
-    }
-    if (digits.length >= 7) {
-        formatted += '-' + digits.slice(7, 9);
-    }
-    if (digits.length >= 9) {
-        formatted += '-' + digits.slice(9, 11);
-    }
+    if (digits.length > 1) formatted += ' (' + digits.slice(1, 4);
+    if (digits.length >= 4) formatted += ') ' + digits.slice(4, 7);
+    if (digits.length >= 7) formatted += '-' + digits.slice(7, 9);
+    if (digits.length >= 9) formatted += '-' + digits.slice(9, 11);
     
     this.value = formatted;
 });
@@ -73,6 +59,7 @@ document.getElementById('f').addEventListener('submit', function(e) {
     
     var f1 = document.getElementById('f1');
     var f2 = document.getElementById('f2');
+    var f3 = document.getElementById('f3'); // Новое поле Почта
     var agree = document.getElementById('agree');
     var submitBtn = this.querySelector('button[type="submit"]');
     var hasError = false;
@@ -80,6 +67,7 @@ document.getElementById('f').addEventListener('submit', function(e) {
     // 1. Сбрасываем старые ошибки
     f1.classList.remove('error');
     f2.classList.remove('error');
+    f3.classList.remove('error');
     agree.parentElement.classList.remove('error');
 
     // 2. Проверяем Имя
@@ -88,21 +76,14 @@ document.getElementById('f').addEventListener('submit', function(e) {
         hasError = true;
     }
 
-    // 3. Проверяем Контакт (Телефон или Email)
+    // 3. Проверяем Контакт (телефон)
     var contactVal = f2.value.trim();
     if (!contactVal) {
         f2.classList.add('error');
         hasError = true;
     } else {
-        var isEmail = /[a-zA-Z@]/.test(contactVal);
-        if (isEmail) {
-            // Если это Email, проверяем, что он похож на email
-            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactVal)) {
-                f2.classList.add('error');
-                hasError = true;
-            }
-        } else {
-            // Если это телефон, проверяем, что в нем РОВНО 11 цифр
+        // Если там не Email, а телефон - проверяем 11 цифр
+        if (!/[a-zA-Z@]/.test(contactVal)) {
             var digits = contactVal.replace(/\D/g, '');
             if (digits.length !== 11) {
                 f2.classList.add('error');
@@ -111,7 +92,15 @@ document.getElementById('f').addEventListener('submit', function(e) {
         }
     }
 
-    // 4. Проверяем Чекбокс
+    // 4. Проверяем Почту (f3)
+    var emailVal = f3.value.trim();
+    // Простая проверка на наличие @ и точки
+    if (!emailVal || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) {
+        f3.classList.add('error');
+        hasError = true;
+    }
+
+    // 5. Проверяем Чекбокс
     if (!agree.checked) {
         agree.parentElement.classList.add('error');
         hasError = true;
@@ -122,7 +111,7 @@ document.getElementById('f').addEventListener('submit', function(e) {
         return; 
     }
 
-    // 5. ОТПРАВКА НА FORMSPREE
+    // 6. ОТПРАВКА НА FORMSPREE
     submitBtn.innerText = 'Отправка...';
     submitBtn.disabled = true; 
 
@@ -131,9 +120,7 @@ document.getElementById('f').addEventListener('submit', function(e) {
     fetch('https://formspree.io/f/xvkknjoa', {
         method: 'POST',
         body: formData,
-        headers: {
-            'Accept': 'application/json'
-        }
+        headers: { 'Accept': 'application/json' }
     })
     .then(function(response) {
         if (response.ok) {
@@ -141,7 +128,7 @@ document.getElementById('f').addEventListener('submit', function(e) {
             submitBtn.innerText = 'Спасибо, скоро вернёмся!';
             submitBtn.style.fontSize = '16px'; 
             submitBtn.style.fontWeight = '600'; 
-            submitBtn.style.backgroundColor = '#D3DCB1'; 
+            submitBtn.style.backgroundColor = '#D3DCB1'; // Зеленый
             submitBtn.style.color = '#2E2E2E';           
             
             document.getElementById('f').reset();
@@ -149,8 +136,8 @@ document.getElementById('f').addEventListener('submit', function(e) {
             setTimeout(function() {
                 submitBtn.innerText = 'Отправить';
                 submitBtn.style.fontSize = '';       
-                submitBtn.style.fontWeight = '';     
-                submitBtn.style.backgroundColor = ''; 
+                submitBtn.style.fontWeight = '600'; // Возвращаем жирность как в CSS
+                submitBtn.style.backgroundColor = ''; // Возвращаем синий
                 submitBtn.style.color = '';          
                 submitBtn.disabled = false;          
             }, 1500); 
@@ -168,15 +155,10 @@ document.getElementById('f').addEventListener('submit', function(e) {
 });
 
 // Убираем красный цвет при вводе
-document.getElementById('f1').addEventListener('input', function() {
-    this.classList.remove('error');
-});
-document.getElementById('f2').addEventListener('input', function() {
-    this.classList.remove('error');
-});
-document.getElementById('agree').addEventListener('change', function() {
-    this.parentElement.classList.remove('error');
-});
+document.getElementById('f1').addEventListener('input', function() { this.classList.remove('error'); });
+document.getElementById('f2').addEventListener('input', function() { this.classList.remove('error'); });
+document.getElementById('f3').addEventListener('input', function() { this.classList.remove('error'); }); // Новое поле
+document.getElementById('agree').addEventListener('change', function() { this.parentElement.classList.remove('error'); });
 var dn=document.getElementById('down'),ct=document.getElementById('contact');
 function chk(){var k=st.getBoundingClientRect().width/1280,pastHero=window.pageYOffset>560*k,atForm=ct.getBoundingClientRect().top<innerHeight*.55;dn.classList.toggle('show',pastHero&&!atForm)}
 addEventListener('scroll',chk,{passive:true});addEventListener('resize',chk);chk();
