@@ -24,43 +24,74 @@ document.getElementById('f').addEventListener('submit', function(e) {
     var f1 = document.getElementById('f1');
     var f2 = document.getElementById('f2');
     var agree = document.getElementById('agree');
+    var submitBtn = this.querySelector('button[type="submit"]');
     var hasError = false;
 
-    // 1. Сбрасываем старые ошибки (если они были)
+    // 1. Сбрасываем старые ошибки
     f1.classList.remove('error');
     f2.classList.remove('error');
-    agree.parentElement.classList.remove('error'); // родитель чекбокса - это .check-row
+    agree.parentElement.classList.remove('error');
 
-    // 2. Проверяем Имя
+    // 2. Валидация полей
     if (!f1.value.trim()) {
         f1.classList.add('error');
         hasError = true;
     }
-
-    // 3. Проверяем Контакт
     if (!f2.value.trim()) {
         f2.classList.add('error');
         hasError = true;
     }
-
-    // 4. Проверяем Чекбокс
     if (!agree.checked) {
         agree.parentElement.classList.add('error');
         hasError = true;
     }
 
-    // Если есть хоть одна ошибка - останавливаем отправку
+    // Если есть ошибки — трясем и останавливаемся
     if (hasError) {
         return; 
     }
 
-    // 5. Если всё отлично - отправляем (как в предыдущем шаге)
-    var a = f1.value.trim();
-    var b = f2.value.trim();
-    location.href = 'mailto:murat.bogdanof@yandex.ru?subject=' + encodeURIComponent('Запрос расчёта с сайта') + '&body=' + encodeURIComponent('Имя: ' + a + '\nКонтакт для связи: ' + b);
+    // 3. ОТПРАВКА НА FORMSPREE
+    // Меняем текст кнопки на время загрузки, чтобы пользователь понял, что идет процесс
+    var originalText = submitBtn.innerText;
+    submitBtn.innerText = 'Отправка...';
+    submitBtn.disabled = true; // Блокируем кнопку от повторных нажатий
+
+    // Собираем данные из формы (все элементы с атрибутом name)
+    var formData = new FormData(this);
+
+    // Отправляем запрос на Formspree
+    fetch('https://formspree.io/f/xvkknjoa', {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'Accept': 'application/json'
+        }
+    })
+    .then(function(response) {
+        if (response.ok) {
+            // Если всё успешно:
+            submitBtn.innerText = 'Спасибо, скоро вернёмся!';
+            submitBtn.style.backgroundColor = '#D3DCB1'; // Опционально: меняем цвет на зеленый (var(--g))
+            submitBtn.style.color = '#2E2E2E';
+            
+            // Очищаем форму
+            document.getElementById('f').reset();
+        } else {
+            // Если сервер вернул ошибку
+            submitBtn.innerText = 'Ошибка. Попробуйте ещё раз';
+            submitBtn.disabled = false;
+        }
+    })
+    .catch(function(error) {
+        // Если пропал интернет или другая сетевая ошибка
+        console.error(error);
+        submitBtn.innerText = 'Ошибка сети. Попробуйте ещё раз';
+        submitBtn.disabled = false;
+    });
 });
 
-// Убираем красный цвет, как только пользователь начинает печатать
+// Убираем красный цвет при вводе (оставляем как было)
 document.getElementById('f1').addEventListener('input', function() {
     this.classList.remove('error');
 });
