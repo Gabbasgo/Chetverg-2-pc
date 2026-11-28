@@ -68,8 +68,8 @@ document.getElementById('f').addEventListener('submit', function(e) {
         if (response.ok) {
             // === УСПЕШНАЯ ОТПРАВКА ===
             submitBtn.innerText = 'Спасибо, скоро вернёмся!';
-            submitBtn.style.fontSize = '14px'; 
-            submitBtn.style.fontWeight = '400'; // Делаем шрифт тоньше (обычный)
+            submitBtn.style.fontSize = '16px';    // Увеличили размер (было 14, стало 16)
+            submitBtn.style.fontWeight = '600';   // Сделали жирнее (было 400, стало 600)
             submitBtn.style.backgroundColor = '#D3DCB1'; 
             submitBtn.style.color = '#2E2E2E';           
             
