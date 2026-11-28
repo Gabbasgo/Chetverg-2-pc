@@ -18,9 +18,28 @@ document.addEventListener('keydown',function(e){var r=document.getElementById('s
 var sx=null,s=document.getElementById('slider');s.addEventListener('touchstart',function(e){sx=e.touches[0].clientX},{passive:true});
 s.addEventListener('touchend',function(e){if(sx===null)return;var d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>40)show(d<0?i+1:i-1);sx=null});
 /* form -> mail */
-document.getElementById('f').addEventListener('submit',function(e){e.preventDefault();
- var a=document.getElementById('f1').value.trim(),b=document.getElementById('f2').value.trim();
- location.href='mailto:murat.bogdanof@yandex.ru?subject='+encodeURIComponent('Запрос расчёта с сайта')+'&body='+encodeURIComponent('Имя: '+a+'\nКонтакт для связи: '+b)});
+document.getElementById('f').addEventListener('submit',function(e){
+    e.preventDefault();
+    // 1. Получаем значения из полей и сам чекбокс
+    var a = document.getElementById('f1').value.trim(); // Имя
+    var b = document.getElementById('f2').value.trim(); // Контакт
+    var agree = document.getElementById('agree');       // Чекбокс
+
+    // 2. Проверяем: а не пустые ли поля?
+    if (!a || !b) {
+        alert('Пожалуйста, заполните Имя и Контакт для связи.');
+        return; // Останавливаем отправку
+    }
+
+    // 3. Проверяем: а нажат ли чекбокс?
+    if (!agree.checked) {
+        alert('Необходимо согласие на обработку персональных данных.');
+        return; // Останавливаем отправку
+    }
+
+    // 4. Если всё хорошо — открываем почтовый клиент
+    location.href = 'mailto:murat.bogdanof@yandex.ru?subject=' + encodeURIComponent('Запрос расчёта с сайта') + '&body=' + encodeURIComponent('Имя: ' + a + '\nКонтакт для связи: ' + b);
+});
 var dn=document.getElementById('down'),ct=document.getElementById('contact');
 function chk(){var k=st.getBoundingClientRect().width/1280,pastHero=window.pageYOffset>560*k,atForm=ct.getBoundingClientRect().top<innerHeight*.55;dn.classList.toggle('show',pastHero&&!atForm)}
 addEventListener('scroll',chk,{passive:true});addEventListener('resize',chk);chk();
