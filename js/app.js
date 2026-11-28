@@ -52,15 +52,11 @@ document.getElementById('f').addEventListener('submit', function(e) {
     }
 
     // 3. ОТПРАВКА НА FORMSPREE
-    // Меняем текст кнопки на время загрузки, чтобы пользователь понял, что идет процесс
-    var originalText = submitBtn.innerText;
     submitBtn.innerText = 'Отправка...';
-    submitBtn.disabled = true; // Блокируем кнопку от повторных нажатий
+    submitBtn.disabled = true; 
 
-    // Собираем данные из формы (все элементы с атрибутом name)
     var formData = new FormData(this);
 
-    // Отправляем запрос на Formspree
     fetch('https://formspree.io/f/xvkknjoa', {
         method: 'POST',
         body: formData,
@@ -70,28 +66,40 @@ document.getElementById('f').addEventListener('submit', function(e) {
     })
     .then(function(response) {
         if (response.ok) {
-            // Если всё успешно:
+            // === УСПЕШНАЯ ОТПРАВКА ===
             submitBtn.innerText = 'Спасибо, скоро вернёмся!';
-            submitBtn.style.backgroundColor = '#D3DCB1'; // Опционально: меняем цвет на зеленый (var(--g))
-            submitBtn.style.color = '#2E2E2E';
+            submitBtn.style.fontSize = '14px'; 
+            submitBtn.style.fontWeight = '400'; // Делаем шрифт тоньше (обычный)
+            submitBtn.style.backgroundColor = '#D3DCB1'; 
+            submitBtn.style.color = '#2E2E2E';           
             
-            // Очищаем форму
             document.getElementById('f').reset();
+
+            // Запускаем таймер на 1.5 секунды
+            setTimeout(function() {
+                submitBtn.innerText = 'Отправить';
+                submitBtn.style.fontSize = '';       
+                submitBtn.style.fontWeight = '';     // Возвращаем исходную жирность
+                submitBtn.style.backgroundColor = ''; 
+                submitBtn.style.color = '';          
+                submitBtn.disabled = false;          
+            }, 1500); 
+
         } else {
-            // Если сервер вернул ошибку
+            // === ОШИБКА СЕРВЕРА ===
             submitBtn.innerText = 'Ошибка. Попробуйте ещё раз';
             submitBtn.disabled = false;
         }
     })
     .catch(function(error) {
-        // Если пропал интернет или другая сетевая ошибка
+        // === ОШИБКА СЕТИ ===
         console.error(error);
         submitBtn.innerText = 'Ошибка сети. Попробуйте ещё раз';
         submitBtn.disabled = false;
     });
 });
 
-// Убираем красный цвет при вводе (оставляем как было)
+// Убираем красный цвет при вводе
 document.getElementById('f1').addEventListener('input', function() {
     this.classList.remove('error');
 });
