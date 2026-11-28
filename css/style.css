@@ -161,3 +161,30 @@ a.btn {
     border-radius: 50%;
     background: #fff;
 }
+/* Анимация тряски */
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20%, 60% { transform: translateX(-6px); }
+    40%, 80% { transform: translateX(6px); }
+}
+
+/* Ошибка для полей ввода */
+.inp input.error {
+    border: 2px solid #e57373; /* Приятное красное очертание */
+    background: #fff3f3;       /* Легкий красный оттенок фона */
+    animation: shake 0.4s ease-in-out; /* Тряска */
+}
+/* Красный цвет для плейсхолдера (текста-подсказки) при ошибке */
+.inp input.error::placeholder {
+    color: #e57373;
+}
+
+/* Ошибка для чекбокса */
+.check-row.error label {
+    color: #e57373;
+}
+.check-row.error input[type="checkbox"] {
+    box-shadow: 0 0 0 2px #e57373; /* Красное очертание вокруг кружка */
+    background: #fff3f3;
+    animation: shake 0.4s ease-in-out;
+}
