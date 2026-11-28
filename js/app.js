@@ -18,6 +18,56 @@ document.addEventListener('keydown',function(e){var r=document.getElementById('s
 var sx=null,s=document.getElementById('slider');s.addEventListener('touchstart',function(e){sx=e.touches[0].clientX},{passive:true});
 s.addEventListener('touchend',function(e){if(sx===null)return;var d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>40)show(d<0?i+1:i-1);sx=null});
 /* form -> mail */
+// === АВТОМАТИЧЕСКОЕ ФОРМАТИРОВАНИЕ НОМЕРА ===
+document.getElementById('f2').addEventListener('input', function(e) {
+    var val = this.value;
+    
+    // Если пользователь ввел букву или @ (значит, пишет Email), не форматируем как телефон
+    if (/[a-zA-Z@]/.test(val)) {
+        this.classList.remove('error');
+        return;
+    }
+    
+    var digits = val.replace(/\D/g, '');
+    
+    if (digits.length === 0) {
+        this.value = '';
+        return;
+    }
+    
+    // Заменяем 8 на 7 в начале
+    if (digits[0] === '8') {
+        digits = '7' + digits.slice(1);
+    } 
+    // Если начали с 9 (например, 917...), подставляем 7
+    else if (digits[0] === '9') {
+        digits = '7' + digits;
+    }
+    
+    // Ограничиваем длину 11 цифрами (не считая +)
+    if (digits.length > 11) {
+        digits = digits.slice(0, 11);
+    }
+    
+    // Собираем красиво: +7 (XXX) XXX-XX-XX
+    var formatted = '+7';
+    if (digits.length > 1) {
+        formatted += ' (' + digits.slice(1, 4);
+    }
+    if (digits.length >= 4) {
+        formatted += ') ' + digits.slice(4, 7);
+    }
+    if (digits.length >= 7) {
+        formatted += '-' + digits.slice(7, 9);
+    }
+    if (digits.length >= 9) {
+        formatted += '-' + digits.slice(9, 11);
+    }
+    
+    this.value = formatted;
+});
+
+// === ОБРАБОТКА ОТПРАВКИ ФОРМЫ ===
 document.getElementById('f').addEventListener('submit', function(e) {
     e.preventDefault();
     
@@ -32,15 +82,36 @@ document.getElementById('f').addEventListener('submit', function(e) {
     f2.classList.remove('error');
     agree.parentElement.classList.remove('error');
 
-    // 2. Валидация полей
+    // 2. Проверяем Имя
     if (!f1.value.trim()) {
         f1.classList.add('error');
         hasError = true;
     }
-    if (!f2.value.trim()) {
+
+    // 3. Проверяем Контакт (Телефон или Email)
+    var contactVal = f2.value.trim();
+    if (!contactVal) {
         f2.classList.add('error');
         hasError = true;
+    } else {
+        var isEmail = /[a-zA-Z@]/.test(contactVal);
+        if (isEmail) {
+            // Если это Email, проверяем, что он похож на email
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactVal)) {
+                f2.classList.add('error');
+                hasError = true;
+            }
+        } else {
+            // Если это телефон, проверяем, что в нем РОВНО 11 цифр
+            var digits = contactVal.replace(/\D/g, '');
+            if (digits.length !== 11) {
+                f2.classList.add('error');
+                hasError = true;
+            }
+        }
     }
+
+    // 4. Проверяем Чекбокс
     if (!agree.checked) {
         agree.parentElement.classList.add('error');
         hasError = true;
@@ -51,7 +122,7 @@ document.getElementById('f').addEventListener('submit', function(e) {
         return; 
     }
 
-    // 3. ОТПРАВКА НА FORMSPREE
+    // 5. ОТПРАВКА НА FORMSPREE
     submitBtn.innerText = 'Отправка...';
     submitBtn.disabled = true; 
 
@@ -68,31 +139,28 @@ document.getElementById('f').addEventListener('submit', function(e) {
         if (response.ok) {
             // === УСПЕШНАЯ ОТПРАВКА ===
             submitBtn.innerText = 'Спасибо, скоро вернёмся!';
-            submitBtn.style.fontSize = '16px';    // Увеличили размер (было 14, стало 16)
-            submitBtn.style.fontWeight = '600';   // Сделали жирнее (было 400, стало 600)
+            submitBtn.style.fontSize = '16px'; 
+            submitBtn.style.fontWeight = '600'; 
             submitBtn.style.backgroundColor = '#D3DCB1'; 
             submitBtn.style.color = '#2E2E2E';           
             
             document.getElementById('f').reset();
 
-            // Запускаем таймер на 1.5 секунды
             setTimeout(function() {
                 submitBtn.innerText = 'Отправить';
                 submitBtn.style.fontSize = '';       
-                submitBtn.style.fontWeight = '';     // Возвращаем исходную жирность
+                submitBtn.style.fontWeight = '';     
                 submitBtn.style.backgroundColor = ''; 
                 submitBtn.style.color = '';          
                 submitBtn.disabled = false;          
             }, 1500); 
 
         } else {
-            // === ОШИБКА СЕРВЕРА ===
             submitBtn.innerText = 'Ошибка. Попробуйте ещё раз';
             submitBtn.disabled = false;
         }
     })
     .catch(function(error) {
-        // === ОШИБКА СЕТИ ===
         console.error(error);
         submitBtn.innerText = 'Ошибка сети. Попробуйте ещё раз';
         submitBtn.disabled = false;
