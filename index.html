@@ -79,9 +79,24 @@
 <div class="a cimg ri" style="--d:100ms;left:797px;top:0px;width:325px;height:720px" ><img src="assets/foot_img.jpg" alt=""></div>
 <div class="a ct1 rv" style="left:52px;top:81.7px;width:700px;height:50px" >Готовитесь к защите проекта?</div>
 <div class="a ct2 rv" style="--d:100ms;left:52px;top:129.2px;width:700px;height:30px" >Сориентируем по составу презентации и срокам</div><form id="f" autocomplete="off">
-<div class="a inp rv" style="--d:150ms;left:52px;top:196px;width:588px;height:75px" ><input id="f1" name="idea" type="text" placeholder="Имя" aria-label="Имя"></div>
-<div class="a inp rv" style="--d:250ms;left:52px;top:288px;width:588px;height:76px" ><input id="f2" name="contact" type="text" placeholder="Контакт для связи" aria-label="Контакт для связи"></div>
-<button class="a btn b-dark sh rv" style="--d:350ms;left:52px;top:380px;width:300px;height:54px" type="submit">Получить расчёт</button></form>
+    <!-- Поле 1: Имя (высота 57px) -->
+    <div class="a inp rv" style="--d:150ms;left:52px;top:196px;width:588px;height:57px">
+        <input id="f1" name="name" type="text" placeholder="Имя" aria-label="Имя">
+    </div>
+    
+    <!-- Поле 2: Контакт (высота 57px, отступ сверху 12px от прошлого поля) -->
+    <div class="a inp rv" style="--d:250ms;left:52px;top:265px;width:588px;height:57px">
+        <input id="f2" name="contact" type="text" placeholder="Контакт для связи" aria-label="Контакт для связи">
+    </div>
+
+    <!-- НОВЫЙ БЛОК: Чекбокс (отступ сверху 12px от прошлого поля) -->
+    <div class="a check-row rv" style="--d:300ms;left:52px;top:334px;width:588px;height:24px">
+        <input type="checkbox" id="agree" required>
+        <label for="agree">Согласие на обработку (передачу) персональных данных</label>
+    </div>
+
+    <!-- Кнопка (отступ сверху 12px от чекбокса, текст изменен) -->
+    <button class="a btn b-dark sh rv" style="--d:350ms;left:52px;top:370px;width:300px;height:54px" type="submit">Отправить</button></form>
 <a class="a btn b-dark sh rv" style="left:52px;top:615px;width:251px;height:54px" href="tel:+79991326294" >+7 (999) 132-62-94</a>
 <a class="a btn b-dark sh rv" style="--d:120ms;left:325px;top:615px;width:289px;height:54px" href="mailto:murat.bogdanof@yandex.ru" >murat.bogdanof@yandex.ru</a>
 <a class="a btn b-dark sh rv" style="--d:240ms;left:636px;top:615px;width:111px;height:54px" href="https://max.ru/u/f9LHodD0cOJW_XgCs06PhGCHdus2CQdsRutQPateyyaUh7lGr0Aqu-YKbD0" target="_blank" rel="noopener">MAX</a><div class="gl w" style="left:340px"></div><div class="gl w" style="left:640px"></div></section>
