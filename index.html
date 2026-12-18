@@ -3,6 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+    <script>
+(function () {
+  const params = new URLSearchParams(location.search);
+
+  if (params.get("desktop") === "1") return;
+
+  if (window.matchMedia("(max-width: 767px)").matches) {
+    const url = new URL(location.href);
+    url.hostname = "m.ab-chetverg.ru";
+    url.searchParams.delete("desktop");
+
+    location.replace(url.toString());
+  }
+})();
+</script>
 <title>Бюро «Четверг» — архитектурная упаковка проекта за 7 дней</title>
 <meta name="description" content="Архитектурная упаковка инвестиционного проекта за 7 дней: привязка к генплану, транспортные схемы, 3D-визуализация.">
 <link rel="stylesheet" href="css/style.css">
